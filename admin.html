@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>아카이브 항목 만들기</title>
+<style>
+body{margin:0;background:#0c0b10;color:#f3f1f6;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:28px;margin:0 0 6px}
+p{color:#a7a1b3;margin:0 0 24px}
+label{display:block;margin:16px 0 6px;font-weight:700}
+small{color:#a7a1b3;font-weight:400}
+input,select,textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #2a2633;background:#15131c;color:inherit}
+textarea{min-height:90px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{margin-top:24px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:#ff2d55;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+pre{background:#15131c;border:1px solid #2a2633;border-radius:10px;padding:16px;white-space:pre-wrap;word-break:break-all}
+ol{color:#d4cfdb;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>아카이브 항목 만들기</h1>
+  <p>칸을 채우고 버튼을 누르면 <b>data/archive.js</b>에 붙여 넣을 코드가 만들어집니다.</p>
+
+  <div class="row">
+    <div><label for="date">날짜 <small>예: 2025-05-17</small></label><input id="date" type="text" placeholder="2025-05-17"></div>
+    <div><label for="type">종류</label><select id="type"><option>공연</option><option>페스티벌</option><option>세션</option><option>영상</option><option>레슨</option></select></div>
+  </div>
+  <label for="title">제목</label><input id="title" type="text">
+  <label for="place">장소 <small>없으면 비워두기</small></label><input id="place" type="text">
+  <label for="text">설명 <small>한두 줄</small></label><textarea id="text"></textarea>
+  <label for="photos">사진 파일명 <small>images 폴더에 올린 파일, 쉼표로 구분</small></label><input id="photos" type="text" placeholder="images/2025-0517-1.jpg, images/2025-0517-2.jpg">
+  <label for="yt">유튜브 주소 <small>없으면 비워두기, 쇼츠면 자동 인식</small></label><input id="yt" type="text" placeholder="https://youtube.com/shorts/...">
+  <label for="link">관련 링크 <small>인스타 게시물 등</small></label><input id="link" type="text">
+  <button id="go">코드 만들기</button>
+  <div id="out" hidden>
+    <label>아래 코드를 복사하세요</label>
+    <pre id="code"></pre>
+    <button id="copy">복사하기</button>
+    <ol>
+      <li>data/archive.js 파일을 엽니다.</li>
+      <li><code>window.ARCHIVE = [</code> 바로 아랫줄에 붙여 넣습니다.</li>
+      <li>사진이 있으면 images 폴더에 함께 올리고 저장(업로드)합니다.</li>
+    </ol>
+  </div>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const q = s => JSON.stringify(String(s || "").trim());
+  $("go").onclick = () => {
+    const url = $("yt").value.trim();
+    const id = url ? url.replace(/.*(?:shorts\/|v=|youtu\.be\/|embed\/)/, "").replace(/[?&#].*/, "") : "";
+    const photos = $("photos").value.split(",").map(s => s.trim()).filter(Boolean);
+    $("code").textContent =
+`  {
+    date: ${q($("date").value)},
+    type: ${q($("type").value)},
+    title: ${q($("title").value)},
+    place: ${q($("place").value)},
+    text: ${q($("text").value)},
+    photos: [${photos.map(q).join(", ")}],
+    youtube: ${q(id)},
+    shorts: ${/shorts\//.test(url)},
+    link: ${q($("link").value)}
+  },`;
+    $("out").hidden = false;
+  };
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "복사됨"; }
+    catch { $("copy").textContent = "직접 선택해서 복사하세요"; }
+  };
+}
+</script>
+</body>
+</html>

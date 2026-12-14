@@ -1,0 +1,26 @@
+name: 기존 사이트 사진 가져오기
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/fetch-images.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download images from hansmusic.store (v1)
+        run: |
+          mkdir -p images
+          for f in img_TaxwyYgz img_p5f7lGVP img_Wdpf5eIX img_j8kTzAVY img_kLjVJ3JS img_8R8aTr9W img_8nx9iGlD img_HxdBUfEY img_L7q6w024 img_LsG5mrgO img_nM6L4hGc img_W7oNaV1w img_QtpCzxPm; do
+            [ -s "images/$f.jpg" ] || curl -fsSL "https://hansmusic.store/static/imgs/$f.jpg" -o "images/$f.jpg"
+          done
+          ls -la images
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images
+          git diff --cached --quiet || git commit -m "기존 사이트 사진 복사"
+          git push
