@@ -32,9 +32,9 @@ window.ARCHIVE = [
   {
     date: "2026",
     type: "영상",
-    title: "무대 하이라이트 쇼츠",
+    title: "Force Your Hands · 더크로스 밴드",
     place: "",
-    text: "최근 무대 하이라이트 영상. (제목·날짜·장소 확인 필요)",
+    text: "더크로스 밴드와 함께한 무대의 기타 연주. (날짜·장소 확인 필요)",
     photos: [],
     youtube: "ZyCbU-0whbw",
     shorts: true,
